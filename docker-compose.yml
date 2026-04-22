@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  agentbridge:
+    build: .
+    container_name: agentbridge_server
+    ports:
+      - "8787:8787"
+    volumes:
+      - agentbridge_data:/data
+      - ./src:/app/src  # For development hot reload
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:////data/agent_bridge.db
+      - AUTH_ENABLED=true
+      - SHARED_SECRET=${SHARED_SECRET:-your-secret-key-here}
+      - DEBUG=false
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8787/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  agentbridge_data:
+    driver: local
